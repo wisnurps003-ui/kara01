@@ -137,9 +137,9 @@
     }
 
     .topbar-inner {
-      max-width: 1280px;
+      max-width: 1680px;
       margin: 0 auto;
-      padding: 12px 20px;
+      padding: 12px 24px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -391,9 +391,9 @@
     /* Main Container */
     .container {
       width: 100%;
-      max-width: 1280px;
+      max-width: 1680px;
       margin: 0 auto;
-      padding: 20px;
+      padding: 20px 24px;
       flex: 1;
     }
 
@@ -403,10 +403,32 @@
       gap: 20px;
     }
 
+    .host-panels {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
     @media (min-width: 960px) {
-      .layout-host {
-        grid-template-columns: 1.55fr 1fr;
+      .layout-host:not(.theater) {
+        grid-template-columns: 2fr 1fr;
         align-items: start;
+      }
+
+      .layout-host.theater {
+        grid-template-columns: 1fr;
+      }
+
+      .layout-host.theater .player-stage {
+        max-height: 76vh;
+        margin: 0 auto;
+      }
+
+      .layout-host.theater .host-panels {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        align-items: start;
+        gap: 18px;
       }
     }
 
@@ -487,7 +509,14 @@
       margin: 0;
       font-size: 0.9rem;
       color: var(--muted);
-      max-width: 380px;
+      max-width: 400px;
+    }
+
+    .unlock-status {
+      margin-top: 14px;
+      font-size: 0.84rem;
+      color: var(--success);
+      font-weight: 500;
     }
 
     .now-playing-bar {
@@ -798,7 +827,7 @@
       display: none !important;
     }
   </style>
-<style data-link-removed-style>a[data-link-removed],a[href*="zPythonSafez"]:not([onclick]){pointer-events:none!important;cursor:default!important;opacity:.6}</style></head>
+</head>
 <body>
   <!-- Fireworks Canvas Overlay -->
   <canvas id="fireworks-canvas" aria-hidden="true"></canvas>
@@ -840,15 +869,17 @@
   <!-- Main Content -->
   <main class="container">
     <!-- HOST / MAIN SCREEN VIEW (ADMIN) -->
-    <div id="view-host" class="layout-host">
-      <!-- Left: Video Player -->
+    <div id="view-host" class="layout-host theater">
+      <!-- Left / Top: Video Player -->
       <section class="card">
-        <div class="player-stage">
+        <div id="player-stage" class="player-stage">
           <div id="yt-player"></div>
           <div id="player-empty" class="player-empty">
             <div class="player-empty-icon">🎆🎶</div>
             <h3>พร้อมเปิดเวทีปาร์ตี้ปีใหม่!</h3>
-            <p>ให้เพื่อนสแกน QR Code ด้านขวา หรือวางลิงก์ YouTube เพื่อเพิ่มเพลงแรกเข้าคิว ระบบจะเล่นอัตโนมัติทันที</p>
+            <p>ให้เพื่อนสแกน QR Code หรือวางลิงก์ YouTube เพื่อเพิ่มเพลงแรกเข้าคิว ระบบจะเล่นอัตโนมัติทันที</p>
+            <button id="btn-unlock-autoplay" type="button" class="btn btn-gold" style="margin-top:16px;">🔊 คลิก 1 ครั้งเพื่อปลดล็อกเล่นเพลงอัตโนมัติ (Brave / Chrome)</button>
+            <div id="unlock-status" class="unlock-status hidden">✅ ปลดล็อกเล่นเพลงอัตโนมัติแล้ว พร้อมรับคิวเพลง!</div>
           </div>
         </div>
 
@@ -859,14 +890,16 @@
             <div id="host-np-by" class="now-playing-by">รอเพื่อนส่งเพลงเข้าคิว...</div>
           </div>
           <div class="player-controls">
+            <button id="btn-toggle-theater" type="button" class="btn btn-secondary" title="สลับตำแหน่งแผงควบคุม (ด้านล่าง / ด้านข้าง)">🖥️ แผงด้านข้าง</button>
+            <button id="btn-fullscreen" type="button" class="btn btn-secondary" title="ขยายวิดีโอเต็มหน้าจอ">⛶ เต็มจอ</button>
             <button id="btn-play-pause" class="btn btn-secondary" disabled>⏯️ เล่น / หยุด</button>
             <button id="btn-next-song" class="btn btn-gold" disabled>⏭️ เพลงถัดไป</button>
           </div>
         </div>
       </section>
 
-      <!-- Right: QR + Add Song + Queue -->
-      <aside style="display:flex;flex-direction:column;gap:16px;">
+      <!-- Bottom / Right: QR + Add Song + Queue -->
+      <aside class="host-panels">
         <!-- QR Card -->
         <section class="card" style="padding:16px;">
           <div class="qr-panel">
@@ -890,6 +923,10 @@
             <div class="form-group">
               <label for="host-yt-url">ลิงก์ YouTube (วาง URL หรือ Video ID)</label>
               <input id="host-yt-url" class="input" type="text" placeholder="วางลิงก์ YouTube หรือ Video ID 11 ตัวอักษร" required autocomplete="off">
+            </div>
+            <div class="form-group">
+              <label for="host-song-title">ชื่อเพลง (ไม่บังคับ — หากไม่กรอก ระบบจะดึงชื่อจากวิดีโอตอนเริ่มเล่น)</label>
+              <input id="host-song-title" class="input" type="text" placeholder="เช่น คุกกี้เสี่ยงทาย, รักติดไซเรน" maxlength="100" autocomplete="off">
             </div>
             <div class="input-row">
               <div class="form-group" style="margin-bottom:0;">
@@ -933,12 +970,16 @@
             <input id="remote-yt-url" class="input" type="text" placeholder="วางลิงก์ YouTube หรือ Video ID 11 ตัวอักษร" required autocomplete="off">
           </div>
           <div class="form-group">
+            <label for="remote-song-title">ชื่อเพลง (ไม่บังคับ)</label>
+            <input id="remote-song-title" class="input" type="text" placeholder="เช่น คุกกี้เสี่ยงทาย, รักติดไซเรน" maxlength="100" autocomplete="off">
+          </div>
+          <div class="form-group">
             <label for="remote-requester">ชื่อเล่นของคุณ (ไม่บังคับ)</label>
             <input id="remote-requester" class="input" type="text" placeholder="เช่น แนน, บอย" maxlength="30">
           </div>
           <button id="remote-submit-btn" type="submit" class="btn btn-primary" style="width:100%;padding:12px;">✨ เพิ่มเข้าคิวเพลงทันที</button>
           <div id="remote-form-error" class="form-error"></div>
-          <p class="form-hint">ไม่ใช้ YouTube Data API และไม่ต้องล็อกอิน — คัดลอกลิงก์จากแอป YouTube แล้ววางได้เลย</p>
+          <p class="form-hint">ไม่ใช้ YouTube Data API และไม่ต้องล็อกอิน — เชื่อมต่อใหม่อัตโนมัติแม้พักหน้าจอมือถือ</p>
         </form>
       </section>
 
@@ -1010,7 +1051,8 @@
         queue: [],
         isPlaying: false,
         ytReady: false,
-        player: null
+        player: null,
+        audioUnlocked: false
       };
 
       // DOM Elements
@@ -1024,6 +1066,8 @@
       const elBtnRemote = document.getElementById('btn-mode-remote');
       const elBtnRoomModal = document.getElementById('btn-open-room-modal');
       const elPlayerEmpty = document.getElementById('player-empty');
+      const elBtnUnlock = document.getElementById('btn-unlock-autoplay');
+      const elUnlockStatus = document.getElementById('unlock-status');
       const elHostNpTitle = document.getElementById('host-np-title');
       const elHostNpBy = document.getElementById('host-np-by');
       const elRemoteNpTitle = document.getElementById('remote-np-title');
@@ -1035,11 +1079,14 @@
       const elRemoteQueue = document.getElementById('remote-queue-list');
       const elQrContainer = document.getElementById('qr-container');
 
-      // Sync transports
+      // Sync transports & auto-reconnect handles
       let bc = null;
       let peer = null;
       let hostConnections = [];
       let remoteConn = null;
+      let reconnectTimer = null;
+      let heartbeatTimer = null;
+      let pendingRemoteActions = [];
 
       // ==========================================
       // 2. YouTube URL Parsing
@@ -1079,8 +1126,29 @@
       }
 
       // ==========================================
-      // 3. YouTube IFrame Player
+      // 3. YouTube IFrame Player & Autoplay Unlock
       // ==========================================
+      function unlockBrowserAutoplay() {
+        state.audioUnlocked = true;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            const ctx = new AudioCtx();
+            if (ctx.state === 'suspended') ctx.resume();
+          }
+        } catch (_) {}
+        if (elBtnUnlock) elBtnUnlock.classList.add('hidden');
+        if (elUnlockStatus) elUnlockStatus.classList.remove('hidden');
+        if (state.player && state.currentSong && typeof state.player.playVideo === 'function') {
+          state.player.unMute();
+          state.player.playVideo();
+        }
+      }
+
+      if (elBtnUnlock) {
+        elBtnUnlock.addEventListener('click', unlockBrowserAutoplay);
+      }
+
       window.onYouTubeIframeAPIReady = function () {
         state.ytReady = true;
         initPlayerIfNeeded();
@@ -1103,14 +1171,27 @@
             onReady: () => {
               if (state.currentSong) {
                 state.player.loadVideoById(state.currentSong.videoId);
+                state.player.playVideo();
               }
             },
             onStateChange: (event) => {
               if (event.data === YT.PlayerState.ENDED) {
                 playNextSong();
+              } else if (event.data === YT.PlayerState.CUED) {
+                // Force play immediately when video is cued (fixes Brave/Chrome autoplay stall)
+                try { event.target.playVideo(); } catch (_) {}
               } else if (event.data === YT.PlayerState.PLAYING) {
                 state.isPlaying = true;
                 updatePlayPauseLabel();
+                if (state.currentSong && state.player && typeof state.player.getVideoData === 'function') {
+                  const vData = state.player.getVideoData();
+                  if (vData && vData.title && (!state.currentSong.customTitle || state.currentSong.title.startsWith('เพลง YouTube'))) {
+                    state.currentSong.title = vData.title;
+                    if (vData.author) state.currentSong.author = vData.author;
+                    broadcastState();
+                    renderAll();
+                  }
+                }
               } else if (event.data === YT.PlayerState.PAUSED) {
                 state.isPlaying = false;
                 updatePlayPauseLabel();
@@ -1151,6 +1232,13 @@
         elPlayerEmpty.classList.add('hidden');
         if (state.player && typeof state.player.loadVideoById === 'function') {
           state.player.loadVideoById(song.videoId);
+          setTimeout(() => {
+            try {
+              if (state.player && typeof state.player.playVideo === 'function') {
+                state.player.playVideo();
+              }
+            } catch (_) {}
+          }, 250);
         } else {
           initPlayerIfNeeded();
         }
@@ -1202,7 +1290,7 @@
       }
 
       // ==========================================
-      // 5. Real-Time Sync (PeerJS WebRTC + BroadcastChannel)
+      // 5. Real-Time Sync with Auto-Reconnect & Keep-Alive
       // ==========================================
       function setConnStatus(status, text) {
         elConnDot.className = 'status-dot ' + status;
@@ -1210,6 +1298,14 @@
       }
 
       function cleanupSync() {
+        if (reconnectTimer) {
+          clearTimeout(reconnectTimer);
+          reconnectTimer = null;
+        }
+        if (heartbeatTimer) {
+          clearInterval(heartbeatTimer);
+          heartbeatTimer = null;
+        }
         if (bc) {
           bc.close();
           bc = null;
@@ -1264,13 +1360,72 @@
         });
       }
 
-      function sendRemoteAction(action) {
-        if (remoteConn && remoteConn.open) {
-          remoteConn.send(action);
+      function flushPendingRemoteActions() {
+        if (!remoteConn || !remoteConn.open || !pendingRemoteActions.length) return;
+        const toSend = pendingRemoteActions.splice(0, pendingRemoteActions.length);
+        toSend.forEach(action => {
+          try { remoteConn.send(action); } catch (_) {}
+        });
+      }
+
+      function connectRemoteToHost() {
+        if (state.mode !== 'remote' || !peer || peer.destroyed) return;
+        if (peer.disconnected) {
+          try { peer.reconnect(); } catch (_) {}
+          return;
         }
+        if (remoteConn && remoteConn.open) return;
+
+        const hostPeerId = 'ny-karaoke-host-' + state.roomCode;
+        setConnStatus('connecting', 'กำลังเชื่อมต่อจอหลัก...');
+
+        try {
+          remoteConn = peer.connect(hostPeerId, { reliable: true });
+          remoteConn.on('open', () => {
+            setConnStatus('online', 'เชื่อมต่อจอหลักแล้ว');
+            flushPendingRemoteActions();
+          });
+          remoteConn.on('data', (data) => {
+            if (data && data.type === 'STATE_SYNC') {
+              state.currentSong = data.currentSong;
+              state.queue = data.queue || [];
+              renderAll();
+            }
+          });
+          remoteConn.on('close', () => {
+            setConnStatus('connecting', 'กำลังเชื่อมต่อใหม่...');
+            scheduleRemoteReconnect();
+          });
+          remoteConn.on('error', () => {
+            scheduleRemoteReconnect();
+          });
+        } catch (_) {
+          scheduleRemoteReconnect();
+        }
+      }
+
+      function scheduleRemoteReconnect() {
+        if (state.mode !== 'remote' || reconnectTimer) return;
+        reconnectTimer = setTimeout(() => {
+          reconnectTimer = null;
+          connectRemoteToHost();
+        }, 3000);
+      }
+
+      function sendRemoteAction(action) {
         if (bc) {
           bc.postMessage(action);
         }
+        if (remoteConn && remoteConn.open) {
+          try {
+            remoteConn.send(action);
+            return;
+          } catch (_) {}
+        }
+        // Buffer action and reconnect immediately so user never needs to refresh!
+        pendingRemoteActions.push(action);
+        setConnStatus('connecting', 'กำลังเชื่อมต่อใหม่เพื่อส่งเพลง...');
+        connectRemoteToHost();
       }
 
       function initSync() {
@@ -1311,6 +1466,10 @@
             peer.on('open', () => {
               setConnStatus('online', 'Real-time พร้อมสแกน');
             });
+            peer.on('disconnected', () => {
+              setConnStatus('connecting', 'กำลังเชื่อมต่อเซิร์ฟเวอร์ใหม่...');
+              try { peer.reconnect(); } catch (_) {}
+            });
             peer.on('connection', (conn) => {
               hostConnections.push(conn);
               conn.on('open', () => {
@@ -1321,8 +1480,11 @@
                 });
               });
               conn.on('data', (data) => {
-                if (data && data.type === 'ADD_SONG' && data.song) {
+                if (!data) return;
+                if (data.type === 'ADD_SONG' && data.song) {
                   enqueueSong(data.song);
+                } else if (data.type === 'PING') {
+                  try { conn.send({ type: 'PONG' }); } catch (_) {}
                 }
               });
               conn.on('close', () => {
@@ -1332,32 +1494,51 @@
             peer.on('error', () => {
               setConnStatus('online', 'พร้อมใช้งาน (โหมดในเครื่อง)');
             });
+
+            // Host keep-alive check every 20s
+            heartbeatTimer = setInterval(() => {
+              if (peer && !peer.destroyed && peer.disconnected) {
+                try { peer.reconnect(); } catch (_) {}
+              }
+            }, 20000);
           } else {
             peer = new Peer();
             peer.on('open', () => {
-              remoteConn = peer.connect(hostPeerId, { reliable: true });
-              remoteConn.on('open', () => {
-                setConnStatus('online', 'เชื่อมต่อจอหลักแล้ว');
-              });
-              remoteConn.on('data', (data) => {
-                if (data && data.type === 'STATE_SYNC') {
-                  state.currentSong = data.currentSong;
-                  state.queue = data.queue || [];
-                  renderAll();
-                }
-              });
-              remoteConn.on('close', () => {
-                setConnStatus('connecting', 'จอหลักตัดการเชื่อมต่อ');
-              });
+              connectRemoteToHost();
+            });
+            peer.on('disconnected', () => {
+              try { peer.reconnect(); } catch (_) {}
+              scheduleRemoteReconnect();
             });
             peer.on('error', () => {
-              setConnStatus('online', 'เชื่อมต่อผ่านเบราว์เซอร์เดียวกัน');
+              scheduleRemoteReconnect();
             });
+
+            // Remote heartbeat ping every 20s to prevent idle timeout
+            heartbeatTimer = setInterval(() => {
+              if (remoteConn && remoteConn.open) {
+                try { remoteConn.send({ type: 'PING' }); } catch (_) {}
+              } else {
+                connectRemoteToHost();
+              }
+            }, 20000);
           }
         } catch (_) {
           setConnStatus('online', 'พร้อมใช้งาน');
         }
       }
+
+      // Auto-reconnect immediately when user wakes up their phone or switches back to tab
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          if (peer && !peer.destroyed && peer.disconnected) {
+            try { peer.reconnect(); } catch (_) {}
+          }
+          if (state.mode === 'remote' && (!remoteConn || !remoteConn.open)) {
+            connectRemoteToHost();
+          }
+        }
+      });
 
       // ==========================================
       // 6. QR Code & Room URL
@@ -1429,6 +1610,7 @@
           elViewHost.classList.remove('hidden');
           elViewRemote.classList.add('hidden');
           elBtnRoomModal.classList.remove('hidden');
+          elBtnHost.classList.remove('hidden');
           elBtnHost.classList.add('active');
           elBtnHost.setAttribute('aria-selected', 'true');
           elBtnRemote.classList.remove('active');
@@ -1437,6 +1619,7 @@
           elViewHost.classList.add('hidden');
           elViewRemote.classList.remove('hidden');
           elBtnRoomModal.classList.add('hidden');
+          elBtnHost.classList.add('hidden');
           closeModal();
           elBtnRemote.classList.add('active');
           elBtnRemote.setAttribute('aria-selected', 'true');
@@ -1485,7 +1668,7 @@
         elModal.classList.remove('open');
       }
 
-      function handleAddFormSubmit(e, urlInput, reqInput, errorEl) {
+      function handleAddFormSubmit(e, urlInput, titleInput, reqInput, errorEl) {
         e.preventDefault();
         errorEl.classList.remove('show');
 
@@ -1496,23 +1679,28 @@
           return;
         }
 
+        const customTitle = (titleInput && titleInput.value || '').trim();
         const meta = buildSongMeta(videoId);
         const song = {
           id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
           videoId: meta.videoId,
-          title: meta.title,
+          title: customTitle || meta.title,
+          customTitle: Boolean(customTitle),
           author: meta.author,
           requester: (reqInput.value || '').trim() || 'เพื่อนในปาร์ตี้'
         };
 
         enqueueSong(song);
         urlInput.value = '';
+        if (titleInput) titleInput.value = '';
       }
 
       document.getElementById('host-add-form').addEventListener('submit', (e) => {
+        if (!state.audioUnlocked) unlockBrowserAutoplay();
         handleAddFormSubmit(
           e,
           document.getElementById('host-yt-url'),
+          document.getElementById('host-song-title'),
           document.getElementById('host-requester'),
           document.getElementById('host-form-error')
         );
@@ -1522,6 +1710,7 @@
         handleAddFormSubmit(
           e,
           document.getElementById('remote-yt-url'),
+          document.getElementById('remote-song-title'),
           document.getElementById('remote-requester'),
           document.getElementById('remote-form-error')
         );
@@ -1732,10 +1921,50 @@
       }
 
       // ==========================================
+      // 9.5 Stage Layout Toggle (Theater / Side) & Fullscreen
+      // ==========================================
+      const elBtnTheater = document.getElementById('btn-toggle-theater');
+      const elBtnFullscreen = document.getElementById('btn-fullscreen');
+      const elPlayerStage = document.getElementById('player-stage');
+
+      function applyHostLayout(isTheater) {
+        if (!elViewHost) return;
+        elViewHost.classList.toggle('theater', isTheater);
+        if (elBtnTheater) {
+          elBtnTheater.textContent = isTheater ? '🖥️ แผงด้านข้าง' : '🎬 จอใหญ่ (แผงด้านล่าง)';
+        }
+        try { localStorage.setItem('ny_karaoke_layout', isTheater ? 'theater' : 'side'); } catch (_) {}
+      }
+
+      function initHostLayout() {
+        let saved = 'theater';
+        try { saved = localStorage.getItem('ny_karaoke_layout') || 'theater'; } catch (_) {}
+        applyHostLayout(saved !== 'side');
+        if (elBtnTheater) {
+          elBtnTheater.addEventListener('click', () => {
+            const isNowTheater = !elViewHost.classList.contains('theater');
+            applyHostLayout(isNowTheater);
+          });
+        }
+        if (elBtnFullscreen && elPlayerStage) {
+          elBtnFullscreen.addEventListener('click', () => {
+            if (!document.fullscreenElement) {
+              const req = elPlayerStage.requestFullscreen || elPlayerStage.webkitRequestFullscreen;
+              if (req) req.call(elPlayerStage).catch(() => {});
+            } else {
+              const exit = document.exitFullscreen || document.webkitExitFullscreen;
+              if (exit) exit.call(document).catch(() => {});
+            }
+          });
+        }
+      }
+
+      // ==========================================
       // 10. Boot
       // ==========================================
       window.addEventListener('load', () => {
         initTheme();
+        initHostLayout();
         loadLocalState();
         renderQRCode();
         renderAll();
